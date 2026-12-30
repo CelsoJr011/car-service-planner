@@ -1,16 +1,166 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-CA">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Car service planner</title>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
+  <title>Car service planner: what is due, by km or by time</title>
+  <meta name="description" content="Maintenance planner for one car: each service is due by km or by time, whichever comes first.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="wordmark" href="./" data-i18n="header.wordmark" data-i18n-aria="header.home" aria-label="Car service planner, home">Service planner</a>
+      <div class="lang" role="group" data-i18n-aria="header.language" aria-label="Language">
+        <button type="button" class="lang__btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang__btn" data-lang="pt" aria-pressed="false">PT</button>
+        <button type="button" class="lang__btn" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+    </div>
+  </header>
+
   <main class="container">
-    <h1>Car service planner</h1>
-    <p>Work in progress: service rules first, then the screen.</p>
+    <p class="banner" id="storage-error" role="alert" hidden data-i18n="error.storage"></p>
+
+    <section class="car" aria-labelledby="car-name">
+      <h1 id="car-name">Hatch 1.0 flex 2017</h1>
+      <dl class="stats" id="stats">
+        <div><dt data-i18n="car.odometer">Odometer today (estimate)</dt><dd class="num" id="stat-km">…</dd></div>
+        <div><dt data-i18n="car.average">Average</dt><dd class="num" id="stat-avg">…</dd></div>
+        <div><dt data-i18n="car.spent">Spent in the last 12 months</dt><dd class="num" id="stat-spent">…</dd></div>
+        <div><dt data-i18n="car.forecast">Next 12 months (estimate)</dt><dd class="num" id="stat-forecast">…</dd></div>
+      </dl>
+      <label class="switch">
+        <input type="checkbox" id="severe-use" role="switch">
+        <span class="switch__track" aria-hidden="true"></span>
+        <span class="switch__text">
+          <strong data-i18n="car.severe">Severe use</strong>
+          <span data-i18n="car.severeHint">Short trips, heavy traffic or dirt roads. Uses the shorter intervals from the manual.</span>
+        </span>
+      </label>
+    </section>
+
+    <section class="ledger" aria-labelledby="ledger-title">
+      <div class="section-head">
+        <h2 id="ledger-title" data-i18n="ledger.title">Service ledger</h2>
+        <p data-i18n="ledger.intro">Each service is due by km or by time, whichever comes first. The most urgent are on top.</p>
+        <p class="wear-hint" data-i18n="ledger.wearHint">The bar under each service shows how much of the interval is gone, by km or by time, whichever is further along.</p>
+        <p class="counts" id="ledger-counts" role="status"></p>
+      </div>
+      <table class="table ledger__table">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="ledger.service">Service</th>
+            <th scope="col" data-i18n="ledger.interval">Interval</th>
+            <th scope="col" data-i18n="ledger.last">Last done</th>
+            <th scope="col" data-i18n="ledger.next">Next due</th>
+            <th scope="col" data-i18n="ledger.left">Left</th>
+            <th scope="col" data-i18n="ledger.status">Status</th>
+            <th scope="col"><span class="visually-hidden" data-i18n="ledger.log">Log it</span></th>
+          </tr>
+        </thead>
+        <tbody id="ledger-rows">
+          <tr class="skeleton"><td colspan="7"></td></tr>
+          <tr class="skeleton"><td colspan="7"></td></tr>
+          <tr class="skeleton"><td colspan="7"></td></tr>
+        </tbody>
+      </table>
+      <div class="empty" id="ledger-empty" hidden>
+        <h3 data-i18n="ledger.emptyTitle">No odometer readings yet</h3>
+        <p data-i18n="ledger.emptyText">The ledger counts from the km on the dashboard. Log one reading to start.</p>
+        <button type="button" class="btn btn--secondary" id="empty-action" data-i18n="ledger.emptyAction">Log a reading</button>
+      </div>
+    </section>
+
+    <div class="split">
+      <section class="forecast" aria-labelledby="forecast-title">
+        <div class="section-head">
+          <h2 id="forecast-title" data-i18n="forecast.title">Next 12 months</h2>
+          <p data-i18n="forecast.intro">A rough budget: each service walked forward with the car’s own km a day.</p>
+        </div>
+        <div id="forecast-body"></div>
+      </section>
+
+      <section class="logs" aria-label="Log">
+        <form class="form" id="service-form" novalidate>
+          <h2 data-i18n="service.title">Log a service</h2>
+          <div class="field field--wide">
+            <label for="service-item" data-i18n="service.item">Service</label>
+            <select id="service-item" name="itemId"></select>
+          </div>
+          <div class="field">
+            <label for="service-date" data-i18n="service.date">Date</label>
+            <input id="service-date" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="service-km" data-i18n="service.km">Odometer (km)</label>
+            <input id="service-km" name="km" type="text" inputmode="numeric" autocomplete="off" required>
+          </div>
+          <div class="field">
+            <label for="service-cost" data-i18n="service.cost">Cost (R$)</label>
+            <input id="service-cost" name="cost" type="text" inputmode="decimal" autocomplete="off" required>
+          </div>
+          <div class="form__foot">
+            <button type="submit" class="btn btn--primary" data-i18n="service.submit">Save service</button>
+            <p class="form__msg" id="service-msg" role="status"></p>
+          </div>
+        </form>
+
+        <form class="form" id="reading-form" novalidate>
+          <h2 data-i18n="reading.title">Log an odometer reading</h2>
+          <p class="form__hint" data-i18n="reading.hint">Once a week is plenty. The km a day average comes from these.</p>
+          <div class="field">
+            <label for="reading-date" data-i18n="reading.date">Date</label>
+            <input id="reading-date" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="reading-km" data-i18n="reading.km">Odometer (km)</label>
+            <input id="reading-km" name="km" type="text" inputmode="numeric" autocomplete="off" required>
+          </div>
+          <div class="form__foot">
+            <button type="submit" class="btn btn--secondary" data-i18n="reading.submit">Save reading</button>
+            <p class="form__msg" id="reading-msg" role="status"></p>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <section class="history" aria-labelledby="history-title">
+      <div class="section-head">
+        <h2 id="history-title" data-i18n="history.title">Service history</h2>
+        <p class="counts" id="history-total"></p>
+      </div>
+      <table class="table history__table">
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="history.date">Date</th>
+            <th scope="col" data-i18n="history.service">Service</th>
+            <th scope="col" class="num" data-i18n="history.km">Odometer</th>
+            <th scope="col" class="num" data-i18n="history.cost">Cost</th>
+          </tr>
+        </thead>
+        <tbody id="history-rows"></tbody>
+      </table>
+      <p class="empty-line" id="history-empty" hidden data-i18n="history.empty">Nothing logged yet.</p>
+    </section>
   </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p data-i18n="footer.data">Fictional car and history. Intervals are typical examples, not a manual: check your own.</p>
+      <p><span data-i18n="footer.by">Built by</span> <a href="https://www.linkedin.com/in/celso-j-a25688153">Celso de Azevedo Rodrigues Junior</a></p>
+      <div class="footer__actions">
+        <button type="button" class="btn btn--quiet" id="reset-data" data-i18n="footer.reset">Reset sample data</button>
+        <button type="button" class="btn btn--quiet" id="clear-data" data-i18n="footer.clear">Start empty</button>
+        <p class="form__msg" id="footer-msg" role="status"></p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
