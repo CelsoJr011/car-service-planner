@@ -58,6 +58,7 @@ At work I deal with expiry dates and limits all day (I work in operations at a m
 - Data saved in the browser (`localStorage`), with a warning if the browser blocks it
 - Empty states, and a "Start empty" button with undo
 - Responsive: on a phone the ledger turns into one block per service
+- A sports car silhouette in the background that drives in as you scroll down, plus bars that grow into place and sections that fade in (all turned off when the system asks for reduced motion)
 - 23 unit tests for the rules and the translations
 
 ---
@@ -136,7 +137,8 @@ translate('fr', 'left.daysLate', { n: 5 });    // "5 jours de retard"
 - **Sample data relative to today.** With fixed dates the demo would slowly become a screen full of "overdue".
 - **Chart drawn by hand in SVG.** Twelve bars don't need a library. The month labels are HTML under the SVG so they keep a readable size on a phone.
 - **No `confirm()` popup.** "Start empty" clears everything and offers an undo instead.
-- **Visual made with the Manifesto theme of [Hallmark](https://github.com/Nutlope/hallmark)** (a design skill that avoids the generic AI look): dark warm background, Anton for headings, Public Sans for everything else, square controls and red only for "overdue" and the main button.
+- **Visual made with the Manifesto theme of [Hallmark](https://github.com/Nutlope/hallmark)** (a design skill that avoids the generic AI look), then made rounder: dark warm background, Anton for headings, Public Sans for everything else, pill buttons and red only for "overdue" and the main button.
+- **The car in the background is my own SVG silhouette**, not a real model or brand. A scroll handler (one update per frame with `requestAnimationFrame`) sets a CSS variable from 0 to 1, and the CSS turns it into opacity and a slide. Animations only touch `transform` and `opacity`, so the browser doesn't have to redo the layout.
 
 ---
 
@@ -153,6 +155,7 @@ car-service-planner/
 │   ├── rules.js        # Business rules: km per day, due dates, status, forecast, validation
 │   ├── sample-data.js  # Fictional car, service items and history, dates relative to today
 │   ├── i18n.js         # EN / PT / FR texts and the translate() helper
+│   ├── motion.js       # Scroll watermark, section fade-in, bars growing in
 │   └── app.js          # Screen: rendering, events, language switch, localStorage
 ├── tests/
 │   ├── rules.test.js   # Unit tests for the rules (node:test)
