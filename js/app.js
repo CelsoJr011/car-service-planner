@@ -4,6 +4,7 @@ import {
 } from './rules.js';
 import { SERVICE_ITEMS, buildSampleData } from './sample-data.js';
 import { LANGUAGES, detectLanguage, saveLanguage, translate } from './i18n.js';
+import { drawIn, fadeSwap } from './motion.js';
 
 const STORAGE_KEY = 'car-service-planner:data';
 
@@ -160,7 +161,7 @@ function renderLedger(statuses) {
   const empty = data.readings.length === 0;
 
   document.getElementById('ledger-empty').hidden = !empty;
-  document.querySelector('.ledger__table').hidden = empty;
+  document.querySelector('.ledger__panel').hidden = empty;
   if (empty) {
     document.getElementById('ledger-counts').textContent = '';
     return;
@@ -171,7 +172,7 @@ function renderLedger(statuses) {
     overdue: count('overdue'), soon: count('soon'), unknown: count('unknown'),
   });
 
-  tbody.innerHTML = statuses.map((s) => {
+  tbody.innerHTML = statuses.map((s, index) => {
     const used = intervalUsed(s);
     const name = itemName(s.itemId);
     return `
@@ -179,7 +180,7 @@ function renderLedger(statuses) {
         <th scope="row" data-label="${t('ledger.service')}">
           ${escapeHtml(name)}
           <span class="wear" role="img" title="${t('ledger.used', { n: Math.round(used * 100) })}" aria-label="${t('ledger.used', { n: Math.round(used * 100) })}">
-            <span class="wear__fill" style="--used: ${used.toFixed(3)}"></span>
+            <span class="wear__fill" style="--used: ${used.toFixed(3)}; --i: ${index}"></span>
           </span>
         </th>
         <td data-label="${t('ledger.interval')}"><span class="v">${describeInterval(s.interval)}</span></td>
@@ -220,7 +221,7 @@ function renderForecast(forecast) {
     return `
       <g>
         <title>${escapeHtml(t('forecast.monthItems', { month: formatMonth(b.month, 'long'), items: b.items.map(itemName).join(', ') || formatMoney(0) }))}</title>
-        <rect class="${css}" x="${x}" y="${height - h}" width="${barW}" height="${h}"></rect>
+        <rect class="${css}" x="${x}" y="${height - h}" width="${barW}" height="${h}" rx="4" style="--i: ${i}"></rect>
       </g>`;
   }).join('');
 
@@ -316,7 +317,9 @@ function prefillDates() {
   }
 }
 
-function renderAll() {
+// animate: false on a language switch, so only the words change and the bars
+// don't replay every time someone clicks EN / PT / FR.
+function renderAll({ animate = true } = {}) {
   applyStaticTranslations();
   const forecast = forecastCosts(SERVICE_ITEMS, data.services, data.readings, { severeUse: data.severeUse });
   renderStats(forecast);
@@ -326,6 +329,10 @@ function renderAll() {
   renderItemOptions();
   renderMessages();
   prefillDates();
+  if (animate) {
+    drawIn(document.querySelector('.ledger__panel'));
+    drawIn(document.getElementById('forecast-body'));
+  }
 }
 
 // --- events ----------------------------------------------------------------------
@@ -338,7 +345,7 @@ document.querySelectorAll('[data-lang]').forEach((button) => {
   button.addEventListener('click', () => {
     lang = button.dataset.lang;
     saveLanguage(lang);
-    renderAll();
+    fadeSwap(document.querySelector('main'), () => renderAll({ animate: false }));
   });
 });
 

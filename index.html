@@ -12,6 +12,18 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Watermark: an original sports car silhouette (no real brand or model). -->
+  <div class="watermark" aria-hidden="true">
+    <svg viewBox="0 0 1000 340" focusable="false" class="car-silhouette">
+      <path class="car-body" d="M60 250 C52 232 56 206 70 192 L86 176 L122 178 C210 150 330 124 440 116 C500 112 545 114 580 124 C620 136 660 156 700 172 C790 182 880 196 945 214 C972 222 985 236 982 250 L976 262 C970 268 962 270 950 270 L862 270 A72 72 0 0 0 718 268 L322 268 A72 72 0 0 0 178 270 L92 270 C74 270 64 262 60 250 Z"/>
+      <path class="car-glass" d="M236 174 C320 146 410 130 498 128 C540 128 574 134 604 148 L640 170 Z"/>
+      <path class="car-line" d="M150 216 C380 200 650 198 940 226"/>
+      <path class="car-glass" d="M600 212 C640 210 668 214 690 226 L640 228 Z"/>
+      <circle class="car-body" cx="250" cy="268" r="62"/><circle class="car-body" cx="790" cy="268" r="62"/>
+      <circle class="car-rim" cx="250" cy="268" r="42"/><circle class="car-rim" cx="790" cy="268" r="42"/>
+      <circle class="car-body" cx="250" cy="268" r="14"/><circle class="car-body" cx="790" cy="268" r="14"/>
+    </svg>
+  </div>
   <header class="topbar">
     <div class="container topbar__inner">
       <a class="wordmark" href="./" data-i18n="header.wordmark" data-i18n-aria="header.home" aria-label="Car service planner, home">Service planner</a>
@@ -51,24 +63,26 @@
         <p class="wear-hint" data-i18n="ledger.wearHint">The bar under each service shows how much of the interval is gone, by km or by time, whichever is further along.</p>
         <p class="counts" id="ledger-counts" role="status"></p>
       </div>
-      <table class="table ledger__table">
-        <thead>
-          <tr>
-            <th scope="col" data-i18n="ledger.service">Service</th>
-            <th scope="col" data-i18n="ledger.interval">Interval</th>
-            <th scope="col" data-i18n="ledger.last">Last done</th>
-            <th scope="col" data-i18n="ledger.next">Next due</th>
-            <th scope="col" data-i18n="ledger.left">Left</th>
-            <th scope="col" data-i18n="ledger.status">Status</th>
-            <th scope="col"><span class="visually-hidden" data-i18n="ledger.log">Log it</span></th>
-          </tr>
-        </thead>
-        <tbody id="ledger-rows">
-          <tr class="skeleton"><td colspan="7"></td></tr>
-          <tr class="skeleton"><td colspan="7"></td></tr>
-          <tr class="skeleton"><td colspan="7"></td></tr>
-        </tbody>
-      </table>
+      <div class="ledger__panel">
+        <table class="table ledger__table">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="ledger.service">Service</th>
+              <th scope="col" data-i18n="ledger.interval">Interval</th>
+              <th scope="col" data-i18n="ledger.last">Last done</th>
+              <th scope="col" data-i18n="ledger.next">Next due</th>
+              <th scope="col" data-i18n="ledger.left">Left</th>
+              <th scope="col" data-i18n="ledger.status">Status</th>
+              <th scope="col"><span class="visually-hidden" data-i18n="ledger.log">Log it</span></th>
+            </tr>
+          </thead>
+          <tbody id="ledger-rows">
+            <tr class="skeleton"><td colspan="7"></td></tr>
+            <tr class="skeleton"><td colspan="7"></td></tr>
+            <tr class="skeleton"><td colspan="7"></td></tr>
+          </tbody>
+        </table>
+      </div>
       <div class="empty" id="ledger-empty" hidden>
         <h3 data-i18n="ledger.emptyTitle">No odometer readings yet</h3>
         <p data-i18n="ledger.emptyText">The ledger counts from the km on the dashboard. Log one reading to start.</p>
